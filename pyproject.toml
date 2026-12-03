@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "The open-source toolkit for discovering, assessing, and migrating cryptographic infrastructure to the post-quantum era."
 readme = "README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "QuantumReady contributors" }]
 keywords = ["post-quantum", "pqc", "cryptography", "ml-kem", "security", "cbom", "tls", "quantum"]
 classifiers = [

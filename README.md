@@ -3,7 +3,7 @@
 **The open-source toolkit for discovering, assessing, and migrating cryptographic infrastructure to the post-quantum era.**
 
 [![CI](https://github.com/seyhunak/quantumready/actions/workflows/ci.yml/badge.svg)](https://github.com/seyhunak/quantumready/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
 [![Built with Claude](https://img.shields.io/badge/built%20with-Claude-D97757)](#built-with-claude)
@@ -48,7 +48,7 @@ Pure Python standard library: no dependencies, nothing sent anywhere. GitHub sca
 pip install git+https://github.com/seyhunak/quantumready
 ```
 
-Or from a checkout: `pip install .` (Python 3.9+). You can also run it without installing: `python -m quantumready`.
+Or from a checkout: `pip install .` (Python 3.10+). You can also run it without installing: `python -m quantumready`.
 
 ## Usage
 
