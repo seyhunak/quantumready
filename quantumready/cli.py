@@ -40,7 +40,7 @@ def _render(fmt: str, inventory: dict) -> str:
 
 def cmd_scan(args: argparse.Namespace) -> int:
     options = ScanOptions(include_docs=args.include_docs, exclude=args.exclude or (),
-                          use_ignore_file=not args.no_ignore_file)
+                          use_ignore_file=not args.no_ignore_file, downgrade_tests=not args.full_risk_tests)
     scanner = Scanner(options=options)
 
     try:
@@ -119,6 +119,8 @@ def build_parser() -> argparse.ArgumentParser:
                       help="exit with status 1 if any finding is at or above this risk (for CI)")
     scan.add_argument("--exclude", action="append", metavar="GLOB", help="exclude paths matching GLOB (repeatable)")
     scan.add_argument("--include-docs", action="store_true", help="also scan Markdown / text documentation")
+    scan.add_argument("--full-risk-tests", action="store_true",
+                      help="keep full risk for findings in test code and fixtures (lowered to 'low' by default)")
     scan.add_argument("--no-ignore-file", action="store_true", help="ignore .quantumreadyignore")
     scan.add_argument("-q", "--quiet", action="store_true", help="print nothing to stdout unless asked with '-'")
     scan.set_defaults(func=cmd_scan)

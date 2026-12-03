@@ -42,6 +42,13 @@ class CliTests(unittest.TestCase):
         self.assertEqual(run("scan", str(EXAMPLES / "classical-tls"), "-q", "--fail-on", "high")[0], 1)
         self.assertEqual(run("scan", str(EXAMPLES / "hybrid-pqc"), "-q", "--fail-on", "high")[0], 0)
 
+    def test_full_risk_tests_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "tests").mkdir()
+            Path(tmp, "tests", "k.pem").write_text("-----BEGIN EC PRIVATE KEY-----")
+            self.assertEqual(run("scan", tmp, "-q", "--fail-on", "high")[0], 0)
+            self.assertEqual(run("scan", tmp, "-q", "--fail-on", "high", "--full-risk-tests")[0], 1)
+
     def test_missing_path(self):
         self.assertEqual(run("scan", "/definitely/not/here")[0], 2)
 

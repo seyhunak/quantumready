@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (2026-12-03)
+
+- Findings in test code and fixtures are capped at `low` risk and marked `"in_test": true`, so test certificates and
+  `verify=False` in tests no longer dominate the score or fail CI. Use `--full-risk-tests` to keep full risk.
+- MD5 / SHA-1 calls explicitly marked `usedforsecurity=False` are no longer reported.
+- CI covers Python 3.10–3.14 (3.9 is end-of-life).
+
 ## 0.1.0 (2026-12-03)
 
 First public release.

@@ -1,6 +1,6 @@
 # Quantum Readiness Report: `examples/classical-tls`
 
-Generated 2026-12-03T16:48:07+00:00 by [QuantumReady](https://github.com/seyhunak/quantumready) v0.1.0.
+Generated 2026-12-03T17:02:07+00:00 by [QuantumReady](https://github.com/seyhunak/quantumready) v0.1.1.
 
 ## Score: **10/100** (grade F) — High exposure
 

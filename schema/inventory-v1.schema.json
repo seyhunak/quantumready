@@ -302,6 +302,10 @@
           },
           "note": {
             "type": "string"
+          },
+          "in_test": {
+            "type": "boolean",
+            "description": "Found in test code or fixtures; risk is capped at low unless --full-risk-tests is used."
           }
         }
       }

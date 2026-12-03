@@ -80,6 +80,7 @@ quantumready rules
 | `--fail-on low\|medium\|high\|critical` | Exit with status 1 when a finding reaches this risk |
 | `--exclude GLOB` | Skip paths (repeatable). A `.quantumreadyignore` file at the root works the same way |
 | `--include-docs` | Also scan Markdown and text files |
+| `--full-risk-tests` | Keep full risk for findings in test code and fixtures (lowered to `low` by default) |
 
 Exit codes: `0` success, `1` `--fail-on` threshold reached, `2` usage or clone error.
 
@@ -117,6 +118,11 @@ recorded traffic can be decrypted retroactively, while forged signatures need a 
 The **readiness score** is `100 × exp(−penalty / 60)`, where each rule contributes its risk weight once plus a
 diminishing amount for repeats, so one pattern repeated 500 times does not dominate. Grades: A ≥ 90, B ≥ 75, C ≥ 60, D ≥ 40.
 
+**Test code.** Findings in test directories and fixtures (`tests/`, `testdata/`, `fixtures/`, `__tests__/`, …) and in
+test files (`test_*.py`, `*_test.go`, `*.spec.ts`, `*Test.java`, …) are still reported, but their risk is capped at
+`low` and they are marked `"in_test": true`. Test certificates and `verify=False` in tests should not fail your build;
+use `--full-risk-tests` if they should. Hashes explicitly marked `usedforsecurity=False` are not reported.
+
 **Hybrid awareness.** A classical key-exchange finding on the same line as ML-KEM (e.g. `X25519MLKEM768:X25519`)
 becomes `info`/`hybrid`. In a file that also uses an ML-KEM KEM it becomes `low`, with a note to verify that both secrets are combined.
 
@@ -126,7 +132,7 @@ As a GitHub Action:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: seyhunak/quantumready@v0.1.0
+- uses: seyhunak/quantumready@v0.1.1
   with:
     fail-on: high        # none | low | medium | high | critical
 ```

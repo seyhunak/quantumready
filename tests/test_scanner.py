@@ -6,7 +6,7 @@ from pathlib import Path
 from quantumready.inventory import build_inventory, compute_score, grade_for
 from quantumready.report import render_html, render_markdown
 from quantumready.rules import RULES
-from quantumready.scanner import ScanOptions, Scanner
+from quantumready.scanner import ScanOptions, Scanner, is_test_path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
@@ -159,6 +159,48 @@ class ProjectScanTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", page)
         markdown = render_markdown(inventory)
         self.assertIn("\\|", markdown)
+
+
+class TestCodeTests(unittest.TestCase):
+    def test_is_test_path(self):
+        for rel in ("tests/certs/server.key", "src/foo_test.go", "pkg/test_auth.py", "web/app.spec.ts",
+                    "src/test/java/FooTest.java", "spec/models/user_spec.rb", "a/testdata/key.pem",
+                    "lib/__tests__/x.js", "conftest.py"):
+            self.assertTrue(is_test_path(rel), rel)
+        for rel in ("src/attestation.py", "latest/server.go", "contest.py", "src/tester.js", "app/main.py"):
+            self.assertFalse(is_test_path(rel), rel)
+
+    def _scan_fixture(self, **options):
+        with tempfile.TemporaryDirectory() as tmp:
+            certs = Path(tmp, "tests", "certs")
+            certs.mkdir(parents=True)
+            (certs / "server.key").write_text("-----BEGIN RSA PRIVATE KEY-----\n")
+            Path(tmp, "app.py").write_text("key = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n")
+            return Scanner(options=ScanOptions(**options)).scan(tmp)
+
+    def test_test_findings_are_downgraded(self):
+        by_file = {f.file: f for f in self._scan_fixture().findings}
+        key = by_file["tests/certs/server.key"]
+        self.assertEqual(key.risk, "low")
+        self.assertTrue(key.in_test)
+        self.assertIn("test code", key.note)
+        self.assertEqual(by_file["app.py"].risk, "high")
+        self.assertFalse(by_file["app.py"].in_test)
+        self.assertTrue(key.to_dict()["in_test"])
+        self.assertNotIn("in_test", by_file["app.py"].to_dict())
+
+    def test_full_risk_tests_option(self):
+        by_file = {f.file: f for f in self._scan_fixture(downgrade_tests=False).findings}
+        self.assertEqual(by_file["tests/certs/server.key"].risk, "critical")
+        self.assertTrue(by_file["tests/certs/server.key"].in_test)
+
+
+class NonSecurityHashTests(unittest.TestCase):
+    def test_usedforsecurity_false_is_skipped(self):
+        found = scan_snippet("h = hashlib.md5(data, usedforsecurity=False).hexdigest()", "python")
+        self.assertNotIn("QR-HASH-001", rule_ids(found))
+        found = scan_snippet("h = hashlib.sha1(data).hexdigest()", "python")
+        self.assertIn("QR-HASH-002", rule_ids(found))
 
 
 class ScoreTests(unittest.TestCase):

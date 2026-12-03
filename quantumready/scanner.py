@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import fnmatch
 import os
+import re
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -45,10 +46,29 @@ SPECIAL_FILES: Dict[str, str] = {
     "Pipfile": "config", "go.mod": "config", "nginx.conf": "config", "httpd.conf": "config",
 }
 
+TEST_DIRS = {
+    "test", "tests", "__tests__", "testing", "spec", "specs", "testdata", "test_data", "test-data",
+    "fixtures", "__fixtures__", "mocks", "__mocks__", "e2e",
+}
+TEST_FILE_RE = re.compile(
+    r"^(?:test_.+\.py|.+_test\.(?:py|go|rb|exs?)|conftest\.py|.+\.(?:test|spec)\.[cm]?[jt]sx?|"
+    r".+(?:Test|Tests|IT)\.(?:java|kt|cs|scala)|.+_spec\.rb)$"
+)
+TEST_NOTE = "Found in test code or fixtures, so the risk is lowered; confirm it never ships to production."
+NON_SECURITY_HASH_RE = re.compile(r"usedforsecurity\s*=\s*False")
+
 IGNORE_FILE = ".quantumreadyignore"
 BINARY_SNIFF = 8192
 MAX_LINE = 4000
 MAX_SNIPPET = 160
+
+
+def is_test_path(rel: str) -> bool:
+    """True for files inside test / fixture directories or named like test files."""
+    parts = rel.split("/")
+    if any(part.lower() in TEST_DIRS for part in parts[:-1]):
+        return True
+    return bool(TEST_FILE_RE.match(parts[-1]))
 
 
 def detect_language(path: Path) -> Optional[str]:
@@ -78,11 +98,14 @@ class Finding:
     line: int
     snippet: str
     note: Optional[str] = None
+    in_test: bool = False
 
     def to_dict(self) -> dict:
         data = asdict(self)
         if data["note"] is None:
             del data["note"]
+        if not data["in_test"]:
+            del data["in_test"]
         return data
 
 
@@ -91,6 +114,7 @@ class ScanOptions:
     include_docs: bool = False
     exclude: Sequence[str] = ()
     use_ignore_file: bool = True
+    downgrade_tests: bool = True
     max_file_size: int = 2_000_000
 
 
@@ -188,12 +212,20 @@ class Scanner:
             if text is None:
                 continue
             result.files_scanned += 1
+            found: List[Finding] = []
             if language:
                 result.languages[language] = result.languages.get(language, 0) + 1
                 if language != "docs" or self.options.include_docs:
-                    result.findings.extend(self.scan_text(text, rel, language))
+                    found.extend(self.scan_text(text, rel, language))
             if ecosystem:
-                result.findings.extend(self.scan_manifest(text, rel, ecosystem))
+                found.extend(self.scan_manifest(text, rel, ecosystem))
+            if found and is_test_path(rel):
+                for finding in found:
+                    finding.in_test = True
+                    if self.options.downgrade_tests and RISK_ORDER[finding.risk] > RISK_ORDER["low"]:
+                        finding.risk = "low"
+                        finding.note = f"{finding.note} {TEST_NOTE}" if finding.note else TEST_NOTE
+            result.findings.extend(found)
 
         result.findings.sort(key=lambda f: (-RISK_ORDER[f.risk], f.file, f.line, f.rule_id))
         result.duration_ms = int((time.monotonic() - started) * 1000)
@@ -229,6 +261,8 @@ class Scanner:
             for rule in rules:
                 if not rule.pattern.search(line):
                     continue
+                if rule.category == "hash" and NON_SECURITY_HASH_RE.search(line):
+                    continue  # explicitly marked as a non-security use
                 risk, status, note = rule.risk, rule.quantum_status, None
                 if rule.key_exchange and status == "vulnerable":
                     if line_has_pqc is None:
