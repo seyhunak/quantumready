@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum Readiness Report — examples/hybrid-pqc</title><style>
+:root{--bg:#0b0d12;--panel:#141821;--line:#232a36;--text:#e6e9ef;--muted:#9aa4b2;--accent:#8b5cf6;
+--critical:#ef4444;--high:#f97316;--medium:#eab308;--low:#3b82f6;--info:#64748b;--good:#22c55e}
+@media (prefers-color-scheme: light){:root{--bg:#f7f8fa;--panel:#fff;--line:#e3e6eb;--text:#151922;--muted:#5b6472}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+background:var(--bg);color:var(--text)}main{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:40px 0 12px}h3{font-size:16px;margin:0 0 6px}
+.muted{color:var(--muted)}code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+.hero{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center;background:var(--panel);
+border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:24px}
+.score{font-size:56px;font-weight:700;line-height:1}.score small{font-size:18px;color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar span{display:block;height:100%}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{background:var(--bg);border:1px solid var(--line);
+border-radius:10px;padding:10px 14px;min-width:110px}.stat b{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+border-radius:12px;overflow:hidden}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);
+vertical-align:top}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr:last-child td{border-bottom:0}td code{word-break:break-all}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;color:#fff}
+.critical{background:var(--critical)}.high{background:var(--high)}.medium{background:var(--medium);color:#111}
+.low{background:var(--low)}.info{background:var(--info)}
+.action{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0}
+.action ul{margin:8px 0 0;padding-left:20px}.note{font-size:13px;color:var(--muted);margin-top:4px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}a{color:var(--accent)}
+</style></head><body><main>
+<h1>Quantum Readiness Report</h1><div class="muted"><code>examples/hybrid-pqc</code> · generated 2026-12-03T16:48:07+00:00 by QuantumReady v0.1.0</div>
+<section class="hero"><div>
+<div class="score">94<small>/100</small></div>
+<div class="bar"><span style="width:94%;background:var(--good)"></span></div>
+<div style="margin-top:8px"><b>Grade A</b> · Quantum-ready</div></div>
+<div class="stats">
+<div class="stat"><b>5</b><span class="muted">files scanned</span></div>
+<div class="stat"><b>29</b><span class="muted">findings</span></div>
+<div class="stat"><b>0</b><span class="badge critical">critical</span></div>
+<div class="stat"><b>0</b><span class="badge high">high</span></div>
+<div class="stat"><b>0</b><span class="badge medium">medium</span></div>
+<div class="stat"><b>2</b><span class="badge low">low</span></div>
+<div class="stat"><b>27</b><span class="badge info">info</span></div>
+<div class="stat"><b>Yes</b><span class="muted">PQC detected</span></div></div></section>
+<h2>Cryptographic inventory</h2>
+<table><thead><tr><th>Algorithm</th><th>Category</th><th>Quantum status</th><th>Risk</th><th>Occurrences</th><th>Files</th></tr></thead><tbody>
+<tr><td><b>X25519</b></td><td>key-exchange</td><td>Quantum-vulnerable</td><td><span class="badge low">low</span></td><td>1</td><td><code>hybrid_kem.py</code></td></tr>
+<tr><td><b>pyca/cryptography (RSA, ECC, DH; PQC via OpenSSL 3.5+ roadmap)</b></td><td>library</td><td>Review</td><td><span class="badge low">low</span></td><td>1</td><td><code>requirements.txt</code></td></tr>
+<tr><td><b>ML-KEM</b></td><td>pqc</td><td>Quantum-resistant</td><td><span class="badge info">info</span></td><td>10</td><td><code>hybrid_kem.py</code><br><code>nginx.conf</code><br><code>openssl.cnf</code><br><code>server.go</code></td></tr>
+<tr><td><b>X25519</b></td><td>key-exchange</td><td>Hybrid PQC</td><td><span class="badge info">info</span></td><td>7</td><td><code>hybrid_kem.py</code><br><code>nginx.conf</code><br><code>openssl.cnf</code><br><code>server.go</code></td></tr>
+<tr><td><b>liboqs</b></td><td>pqc</td><td>Quantum-resistant</td><td><span class="badge info">info</span></td><td>5</td><td><code>hybrid_kem.py</code><br><code>requirements.txt</code></td></tr>
+<tr><td><b>Hybrid KEM</b></td><td>key-exchange</td><td>Hybrid PQC</td><td><span class="badge info">info</span></td><td>3</td><td><code>nginx.conf</code><br><code>openssl.cnf</code><br><code>server.go</code></td></tr>
+<tr><td><b>ECDH</b></td><td>key-exchange</td><td>Hybrid PQC</td><td><span class="badge info">info</span></td><td>1</td><td><code>server.go</code></td></tr>
+<tr><td><b>Open Quantum Safe bindings</b></td><td>library</td><td>Quantum-resistant</td><td><span class="badge info">info</span></td><td>1</td><td><code>requirements.txt</code></td></tr>
+</tbody></table>
+<h2>Priority actions</h2>
+<div class="action"><h3>1. Upgrade ECDH / X25519 key agreement to a hybrid with ML-KEM <span class="badge low">low</span></h3><div class="muted">8 finding(s). Classical key agreement exposes recorded traffic to future quantum decryption.</div><ul><li>Combine the existing ECDH/X25519 secret with an ML-KEM-768 shared secret through a KDF (see examples/hybrid-pqc).</li><li>Use a vetted implementation: OpenSSL 3.5+, BoringSSL, AWS-LC, Go 1.24+ crypto/mlkem, liboqs, or Bouncy Castle.</li><li>Prioritise channels that carry data with a long secrecy lifetime.</li></ul><div class="note">References: <a href="https://csrc.nist.gov/pubs/fips/203/final">https://csrc.nist.gov/pubs/fips/203/final</a>, <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/</a></div></div>
+<div class="action"><h3>2. Review cryptographic libraries for PQC support <span class="badge low">low</span></h3><div class="muted">1 finding(s). These dependencies provide cryptography; check how they are used and their PQC roadmap.</div><ul><li>Record each library and version in your cryptographic bill of materials (this JSON inventory).</li><li>Check vendor support for ML-KEM / ML-DSA and hybrid TLS, and plan upgrades.</li></ul><div class="note">References: <a href="https://openquantumsafe.org/">https://openquantumsafe.org/</a></div></div>
+<div class="action"><h3>3. Post-quantum cryptography in use <span class="badge info">info</span></h3><div class="muted">16 finding(s). Good: quantum-resistant algorithms are present.</div><ul><li>Use NIST-standardised parameter sets (ML-KEM-768+, ML-DSA-65+).</li><li>Prefer hybrid deployments during the transition and FIPS-validated implementations where required.</li></ul><div class="note">References: <a href="https://csrc.nist.gov/pubs/fips/203/final">https://csrc.nist.gov/pubs/fips/203/final</a>, <a href="https://csrc.nist.gov/pubs/fips/204/final">https://csrc.nist.gov/pubs/fips/204/final</a>, <a href="https://csrc.nist.gov/pubs/fips/205/final">https://csrc.nist.gov/pubs/fips/205/final</a></div></div>
+<div class="action"><h3>4. Hybrid post-quantum key exchange in use <span class="badge info">info</span></h3><div class="muted">3 finding(s). Good: a classical and a post-quantum algorithm are combined.</div><ul><li>Confirm the hybrid group is negotiated in practice (e.g. with a TLS handshake capture).</li><li>Keep the classical fallback until all peers support the hybrid.</li></ul><div class="note">References: <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/</a></div></div>
+<h2>Findings</h2>
+<table><thead><tr><th>Risk</th><th>Finding</th><th>Location</th><th>Code</th></tr></thead><tbody>
+<tr><td><span class="badge low">low</span></td><td>X25519 / X448 key exchange<div class="note">QR-ECC-061 · Quantum-vulnerable</div><div class="note">This file also uses a post-quantum KEM, so this may be the classical half of a hybrid scheme. Verify both secrets are combined.</div></td><td><code>hybrid_kem.py:12</code></td><td><code>from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey</code></td></tr>
+<tr><td><span class="badge low">low</span></td><td>Cryptographic dependency: cryptography<div class="note">QR-LIB-PYPI-CRYPTOGRAPHY · Review</div></td><td><code>requirements.txt:1</code></td><td><code>cryptography&gt;=44</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>X25519 / X448 key exchange<div class="note">QR-ECC-061 · Hybrid PQC</div><div class="note">Classical component of a hybrid post-quantum key exchange on the same line.</div></td><td><code>hybrid_kem.py:1</code></td><td><code>&quot;&quot;&quot;Hybrid key establishment: X25519 + ML-KEM-768, combined with HKDF.</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>hybrid_kem.py:1</code></td><td><code>&quot;&quot;&quot;Hybrid key establishment: X25519 + ML-KEM-768, combined with HKDF.</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>X25519 / X448 key exchange<div class="note">QR-ECC-061 · Hybrid PQC</div><div class="note">Classical component of a hybrid post-quantum key exchange on the same line.</div></td><td><code>hybrid_kem.py:4</code></td><td><code>X25519 protects against flaws in the new PQC code, ML-KEM protects against</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>hybrid_kem.py:4</code></td><td><code>X25519 protects against flaws in the new PQC code, ML-KEM protects against</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Open Quantum Safe (liboqs)<div class="note">QR-PQC-007 · Quantum-resistant</div></td><td><code>hybrid_kem.py:7</code></td><td><code>pip install cryptography liboqs-python</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Open Quantum Safe (liboqs)<div class="note">QR-PQC-007 · Quantum-resistant</div></td><td><code>hybrid_kem.py:10</code></td><td><code>import oqs</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>hybrid_kem.py:15</code></td><td><code>KEM_ALGORITHM = &quot;ML-KEM-768&quot;</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>X25519 / X448 key exchange<div class="note">QR-ECC-061 · Hybrid PQC</div><div class="note">Classical component of a hybrid post-quantum key exchange on the same line.</div></td><td><code>hybrid_kem.py:16</code></td><td><code>INFO = b&quot;quantumready-demo hybrid x25519+mlkem768 v1&quot;</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>hybrid_kem.py:16</code></td><td><code>INFO = b&quot;quantumready-demo hybrid x25519+mlkem768 v1&quot;</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Open Quantum Safe (liboqs)<div class="note">QR-PQC-007 · Quantum-resistant</div></td><td><code>hybrid_kem.py:28</code></td><td><code>with oqs.KeyEncapsulation(KEM_ALGORITHM) as client_kem:</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Open Quantum Safe (liboqs)<div class="note">QR-PQC-007 · Quantum-resistant</div></td><td><code>hybrid_kem.py:34</code></td><td><code>with oqs.KeyEncapsulation(KEM_ALGORITHM) as server_kem:</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>nginx.conf:2</code></td><td><code># Requires nginx built against OpenSSL 3.5+ (native ML-KEM support).</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>X25519 / X448 key exchange<div class="note">QR-ECC-061 · Hybrid PQC</div><div class="note">Classical component of a hybrid post-quantum key exchange on the same line.</div></td><td><code>nginx.conf:13</code></td><td><code># Hybrid X25519 + ML-KEM-768 first, classical X25519 as fallback for old clients.</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>nginx.conf:13</code></td><td><code># Hybrid X25519 + ML-KEM-768 first, classical X25519 as fallback for old clients.</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>X25519 / X448 key exchange<div class="note">QR-ECC-061 · Hybrid PQC</div><div class="note">Classical component of a hybrid post-quantum key exchange on the same line.</div></td><td><code>nginx.conf:14</code></td><td><code>ssl_ecdh_curve X25519MLKEM768:X25519;</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Hybrid post-quantum key exchange<div class="note">QR-PQC-001 · Hybrid PQC</div></td><td><code>nginx.conf:14</code></td><td><code>ssl_ecdh_curve X25519MLKEM768:X25519;</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>openssl.cnf:11</code></td><td><code># OpenSSL 3.5+: hybrid ML-KEM groups first, classical fallback last.</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>X25519 / X448 key exchange<div class="note">QR-ECC-061 · Hybrid PQC</div><div class="note">Classical component of a hybrid post-quantum key exchange on the same line.</div></td><td><code>openssl.cnf:12</code></td><td><code>Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Hybrid post-quantum key exchange<div class="note">QR-PQC-001 · Hybrid PQC</div></td><td><code>openssl.cnf:12</code></td><td><code>Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Cryptographic dependency: liboqs-python<div class="note">QR-LIB-PYPI-LIBOQS-PYTHON · Quantum-resistant</div></td><td><code>requirements.txt:2</code></td><td><code>liboqs-python&gt;=0.12</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Open Quantum Safe (liboqs)<div class="note">QR-PQC-007 · Quantum-resistant</div></td><td><code>requirements.txt:2</code></td><td><code>liboqs-python&gt;=0.12</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>server.go:5</code></td><td><code>&quot;crypto/mlkem&quot;</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>server.go:12</code></td><td><code>// Standalone ML-KEM-768 (FIPS 203) key, e.g. for application-layer key wrapping.</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>ML-KEM / Kyber (FIPS 203)<div class="note">QR-PQC-002 · Quantum-resistant</div></td><td><code>server.go:13</code></td><td><code>dk, err := mlkem.GenerateKey768()</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Classical TLS curve preference<div class="note">QR-ECC-014 · Hybrid PQC</div><div class="note">Classical component of a hybrid post-quantum key exchange on the same line.</div></td><td><code>server.go:22</code></td><td><code>CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519},</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>X25519 / X448 key exchange<div class="note">QR-ECC-061 · Hybrid PQC</div><div class="note">Classical component of a hybrid post-quantum key exchange on the same line.</div></td><td><code>server.go:22</code></td><td><code>CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519},</code></td></tr>
+<tr><td><span class="badge info">info</span></td><td>Hybrid post-quantum key exchange<div class="note">QR-PQC-001 · Hybrid PQC</div></td><td><code>server.go:22</code></td><td><code>CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519},</code></td></tr>
+</tbody></table>
+<footer>QuantumReady is a static, pattern-based scanner: findings are leads for review, not a complete security audit. <a href="https://github.com/seyhunak/quantumready">github.com/seyhunak/quantumready</a></footer></main></body></html>

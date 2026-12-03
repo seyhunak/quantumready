@@ -1,0 +1,757 @@
+{
+  "$schema": "https://github.com/seyhunak/quantumready/blob/main/schema/inventory-v1.schema.json",
+  "tool": {
+    "name": "quantumready",
+    "version": "0.1.0",
+    "url": "https://github.com/seyhunak/quantumready"
+  },
+  "generated_at": "2026-12-03T16:48:07+00:00",
+  "target": {
+    "type": "local",
+    "source": "examples/classical-tls"
+  },
+  "summary": {
+    "score": 10,
+    "grade": "F",
+    "label": "High exposure",
+    "post_quantum_detected": false,
+    "files_scanned": 5,
+    "files_skipped": 0,
+    "languages": {
+      "config": 3,
+      "go": 1,
+      "python": 1
+    },
+    "findings": 28,
+    "by_risk": {
+      "critical": 0,
+      "high": 21,
+      "medium": 4,
+      "low": 3,
+      "info": 0
+    },
+    "by_quantum_status": {
+      "vulnerable": 22,
+      "weakened": 1,
+      "classically-broken": 3,
+      "hybrid": 0,
+      "resistant": 0,
+      "unknown": 2
+    },
+    "by_category": {
+      "hash": 1,
+      "key-exchange": 9,
+      "library": 2,
+      "protocol": 4,
+      "public-key": 9,
+      "signature": 2,
+      "symmetric": 1
+    },
+    "duration_ms": 2
+  },
+  "assets": [
+    {
+      "algorithm": "ECC",
+      "category": "public-key",
+      "quantum_status": "vulnerable",
+      "highest_risk": "high",
+      "occurrences": 6,
+      "files": [
+        "crypto_demo.py",
+        "nginx.conf",
+        "openssl.cnf",
+        "server.go"
+      ]
+    },
+    {
+      "algorithm": "RSA",
+      "category": "public-key",
+      "quantum_status": "vulnerable",
+      "highest_risk": "high",
+      "occurrences": 3,
+      "files": [
+        "crypto_demo.py",
+        "server.go"
+      ]
+    },
+    {
+      "algorithm": "TLS groups",
+      "category": "key-exchange",
+      "quantum_status": "vulnerable",
+      "highest_risk": "high",
+      "occurrences": 3,
+      "files": [
+        "nginx.conf",
+        "openssl.cnf",
+        "server.go"
+      ]
+    },
+    {
+      "algorithm": "ECDH",
+      "category": "key-exchange",
+      "quantum_status": "vulnerable",
+      "highest_risk": "high",
+      "occurrences": 2,
+      "files": [
+        "crypto_demo.py",
+        "server.go"
+      ]
+    },
+    {
+      "algorithm": "TLS",
+      "category": "protocol",
+      "quantum_status": "classically-broken",
+      "highest_risk": "high",
+      "occurrences": 2,
+      "files": [
+        "nginx.conf",
+        "openssl.cnf"
+      ]
+    },
+    {
+      "algorithm": "X25519",
+      "category": "key-exchange",
+      "quantum_status": "vulnerable",
+      "highest_risk": "high",
+      "occurrences": 2,
+      "files": [
+        "openssl.cnf",
+        "server.go"
+      ]
+    },
+    {
+      "algorithm": "DH",
+      "category": "key-exchange",
+      "quantum_status": "vulnerable",
+      "highest_risk": "high",
+      "occurrences": 1,
+      "files": [
+        "nginx.conf"
+      ]
+    },
+    {
+      "algorithm": "ECDHE",
+      "category": "key-exchange",
+      "quantum_status": "vulnerable",
+      "highest_risk": "high",
+      "occurrences": 1,
+      "files": [
+        "nginx.conf"
+      ]
+    },
+    {
+      "algorithm": "RSA",
+      "category": "protocol",
+      "quantum_status": "vulnerable",
+      "highest_risk": "high",
+      "occurrences": 1,
+      "files": [
+        "nginx.conf"
+      ]
+    },
+    {
+      "algorithm": "ECDSA",
+      "category": "signature",
+      "quantum_status": "vulnerable",
+      "highest_risk": "medium",
+      "occurrences": 2,
+      "files": [
+        "server.go"
+      ]
+    },
+    {
+      "algorithm": "MD5",
+      "category": "hash",
+      "quantum_status": "classically-broken",
+      "highest_risk": "medium",
+      "occurrences": 1,
+      "files": [
+        "crypto_demo.py"
+      ]
+    },
+    {
+      "algorithm": "TLS",
+      "category": "protocol",
+      "quantum_status": "vulnerable",
+      "highest_risk": "medium",
+      "occurrences": 1,
+      "files": [
+        "server.go"
+      ]
+    },
+    {
+      "algorithm": "AES-128",
+      "category": "symmetric",
+      "quantum_status": "weakened",
+      "highest_risk": "low",
+      "occurrences": 1,
+      "files": [
+        "nginx.conf"
+      ]
+    },
+    {
+      "algorithm": "PyJWT (RS*/ES* signatures)",
+      "category": "library",
+      "quantum_status": "unknown",
+      "highest_risk": "low",
+      "occurrences": 1,
+      "files": [
+        "requirements.txt"
+      ]
+    },
+    {
+      "algorithm": "pyca/cryptography (RSA, ECC, DH; PQC via OpenSSL 3.5+ roadmap)",
+      "category": "library",
+      "quantum_status": "unknown",
+      "highest_risk": "low",
+      "occurrences": 1,
+      "files": [
+        "requirements.txt"
+      ]
+    }
+  ],
+  "remediations": [
+    {
+      "id": "ecc",
+      "highest_risk": "high",
+      "findings": 6,
+      "title": "Migrate elliptic-curve cryptography to post-quantum algorithms",
+      "summary": "All elliptic curves (P-256, P-384, secp256k1, Curve25519) are broken by Shor's algorithm.",
+      "steps": [
+        "Classify each use as key agreement or signature.",
+        "Key agreement: adopt hybrid X25519 + ML-KEM-768.",
+        "Signatures: plan for ML-DSA; keep ECDSA/EdDSA only as the classical half of a hybrid."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/fips/203/final",
+        "https://csrc.nist.gov/pubs/fips/204/final"
+      ]
+    },
+    {
+      "id": "tls-groups",
+      "highest_risk": "high",
+      "findings": 5,
+      "title": "Enable hybrid post-quantum TLS key exchange (X25519MLKEM768)",
+      "summary": "Classical (EC)DHE groups expose recorded TLS traffic to future quantum decryption.",
+      "steps": [
+        "OpenSSL 3.5+: Groups = X25519MLKEM768:X25519:secp256r1 (openssl.cnf) or ssl_ecdh_curve X25519MLKEM768:X25519; (nginx).",
+        "Go 1.24+: X25519MLKEM768 is on by default; if CurvePreferences is set, list tls.X25519MLKEM768 first.",
+        "Java / Bouncy Castle, rustls, BoringSSL and AWS-LC also support the hybrid group: check your version.",
+        "Keep a classical group as fallback for clients that do not support the hybrid yet."
+      ],
+      "references": [
+        "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/"
+      ]
+    },
+    {
+      "id": "rsa",
+      "highest_risk": "high",
+      "findings": 3,
+      "title": "Replace RSA encryption and key transport with ML-KEM (hybrid)",
+      "summary": "RSA is broken by Shor's algorithm. Data encrypted with RSA today can be recorded and decrypted later (harvest now, decrypt later).",
+      "steps": [
+        "Inventory where RSA protects data in transit or at rest and how long that data must stay secret.",
+        "For key establishment, move to a hybrid KEM such as X25519 + ML-KEM-768 (FIPS 203).",
+        "In TLS, prefer TLS 1.3 with the X25519MLKEM768 group instead of RSA key transport.",
+        "Hide algorithm choice behind a small interface so it can change without touching callers (crypto agility)."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/fips/203/final",
+        "https://csrc.nist.gov/pubs/ir/8547/ipd"
+      ]
+    },
+    {
+      "id": "ecc-kex",
+      "highest_risk": "high",
+      "findings": 3,
+      "title": "Upgrade ECDH / X25519 key agreement to a hybrid with ML-KEM",
+      "summary": "Classical key agreement exposes recorded traffic to future quantum decryption.",
+      "steps": [
+        "Combine the existing ECDH/X25519 secret with an ML-KEM-768 shared secret through a KDF (see examples/hybrid-pqc).",
+        "Use a vetted implementation: OpenSSL 3.5+, BoringSSL, AWS-LC, Go 1.24+ crypto/mlkem, liboqs, or Bouncy Castle.",
+        "Prioritise channels that carry data with a long secrecy lifetime."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/fips/203/final",
+        "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/"
+      ]
+    },
+    {
+      "id": "tls-legacy",
+      "highest_risk": "high",
+      "findings": 2,
+      "title": "Disable SSL 3.0, TLS 1.0 and TLS 1.1",
+      "summary": "These protocol versions are deprecated (RFC 8996) and cannot carry post-quantum key exchange.",
+      "steps": [
+        "Set the minimum protocol version to TLS 1.2, ideally TLS 1.3.",
+        "Check monitoring for legacy clients before rolling out."
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc8996"
+      ]
+    },
+    {
+      "id": "tls-rsa-kex",
+      "highest_risk": "high",
+      "findings": 1,
+      "title": "Remove static RSA key-exchange cipher suites",
+      "summary": "Static RSA key transport has no forward secrecy and is quantum-vulnerable.",
+      "steps": [
+        "Remove TLS_RSA_WITH_* / AES*-SHA* / DES-CBC3-SHA suites from cipher lists.",
+        "Use TLS 1.3 suites (TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256)."
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc8446"
+      ]
+    },
+    {
+      "id": "dh",
+      "highest_risk": "high",
+      "findings": 1,
+      "title": "Replace finite-field Diffie-Hellman with hybrid ML-KEM",
+      "summary": "Finite-field DH is broken by Shor's algorithm and is slower than modern alternatives.",
+      "steps": [
+        "Remove static DH parameter files and DHE cipher suites where possible.",
+        "Adopt hybrid X25519 + ML-KEM-768 key establishment (TLS 1.3 X25519MLKEM768)."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/fips/203/final",
+        "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/"
+      ]
+    },
+    {
+      "id": "ecc-sig",
+      "highest_risk": "medium",
+      "findings": 2,
+      "title": "Plan migration of ECDSA / EdDSA signatures to ML-DSA",
+      "summary": "Elliptic-curve signatures can be forged by a quantum attacker.",
+      "steps": [
+        "Inventory signing keys and the verifiers that depend on them.",
+        "Prototype ML-DSA-65 (FIPS 204) signing and measure signature/key size impact on your protocols.",
+        "Prefer hybrid (composite) signatures during the transition."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/fips/204/final",
+        "https://csrc.nist.gov/pubs/ir/8547/ipd"
+      ]
+    },
+    {
+      "id": "weak-hash",
+      "highest_risk": "medium",
+      "findings": 1,
+      "title": "Replace MD5 and SHA-1 in security contexts",
+      "summary": "MD5 and SHA-1 are collision-broken. Non-security checksums are acceptable but should be labelled.",
+      "steps": [
+        "Use SHA-256 or SHA-3 for integrity and signatures; SHA-384+ for long-term assurance.",
+        "Mark legitimate non-security uses explicitly (e.g. hashlib.md5(usedforsecurity=False))."
+      ],
+      "references": []
+    },
+    {
+      "id": "tls12",
+      "highest_risk": "medium",
+      "findings": 1,
+      "title": "Move to TLS 1.3 so hybrid post-quantum key exchange is possible",
+      "summary": "Hybrid ML-KEM groups are defined for TLS 1.3 only; TLS 1.2 sessions stay classical.",
+      "steps": [
+        "Enable TLS 1.3 everywhere and make it the preferred version.",
+        "Once clients allow it, set the minimum version to TLS 1.3."
+      ],
+      "references": [
+        "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/"
+      ]
+    },
+    {
+      "id": "library-review",
+      "highest_risk": "low",
+      "findings": 2,
+      "title": "Review cryptographic libraries for PQC support",
+      "summary": "These dependencies provide cryptography; check how they are used and their PQC roadmap.",
+      "steps": [
+        "Record each library and version in your cryptographic bill of materials (this JSON inventory).",
+        "Check vendor support for ML-KEM / ML-DSA and hybrid TLS, and plan upgrades."
+      ],
+      "references": [
+        "https://openquantumsafe.org/"
+      ]
+    },
+    {
+      "id": "aes128",
+      "highest_risk": "low",
+      "findings": 1,
+      "title": "Prefer AES-256 for long-lived data",
+      "summary": "Grover's algorithm roughly halves symmetric security; AES-128 remains acceptable for many uses, but AES-256 is recommended for long-term confidentiality (e.g. CNSA 2.0).",
+      "steps": [
+        "Use AES-256 for data whose confidentiality must outlast the next decade."
+      ],
+      "references": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "QR-RSA-001",
+      "title": "RSA key generation",
+      "category": "public-key",
+      "algorithm": "RSA",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "rsa",
+      "file": "crypto_demo.py",
+      "line": 11,
+      "snippet": "private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)"
+    },
+    {
+      "rule_id": "QR-RSA-002",
+      "title": "RSA encryption padding (OAEP / PKCS#1 v1.5)",
+      "category": "public-key",
+      "algorithm": "RSA",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "rsa",
+      "file": "crypto_demo.py",
+      "line": 14,
+      "snippet": "padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None),"
+    },
+    {
+      "rule_id": "QR-ECC-060",
+      "title": "Named elliptic curve",
+      "category": "public-key",
+      "algorithm": "ECC",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "medium",
+      "remediation": "ecc",
+      "file": "crypto_demo.py",
+      "line": 19,
+      "snippet": "\"\"\"Classical ECDH on P-256.\"\"\""
+    },
+    {
+      "rule_id": "QR-ECC-001",
+      "title": "Elliptic-curve key generation",
+      "category": "public-key",
+      "algorithm": "ECC",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "ecc",
+      "file": "crypto_demo.py",
+      "line": 20,
+      "snippet": "alice = ec.generate_private_key(ec.SECP256R1())"
+    },
+    {
+      "rule_id": "QR-ECC-001",
+      "title": "Elliptic-curve key generation",
+      "category": "public-key",
+      "algorithm": "ECC",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "ecc",
+      "file": "crypto_demo.py",
+      "line": 21,
+      "snippet": "bob = ec.generate_private_key(ec.SECP256R1())"
+    },
+    {
+      "rule_id": "QR-ECC-003",
+      "title": "ECDH / X25519 key agreement",
+      "category": "key-exchange",
+      "algorithm": "ECDH",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "ecc-kex",
+      "file": "crypto_demo.py",
+      "line": 22,
+      "snippet": "return alice.exchange(ec.ECDH(), bob.public_key())"
+    },
+    {
+      "rule_id": "QR-TLS-001",
+      "title": "Legacy SSL/TLS version enabled",
+      "category": "protocol",
+      "algorithm": "TLS",
+      "quantum_status": "classically-broken",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "tls-legacy",
+      "file": "nginx.conf",
+      "line": 11,
+      "snippet": "ssl_protocols TLSv1 TLSv1.1 TLSv1.2;"
+    },
+    {
+      "rule_id": "QR-TLS-003",
+      "title": "Static RSA key-exchange cipher suite",
+      "category": "protocol",
+      "algorithm": "RSA",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "tls-rsa-kex",
+      "file": "nginx.conf",
+      "line": 12,
+      "snippet": "ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:AES256-SHA:DES-CBC3-SHA;"
+    },
+    {
+      "rule_id": "QR-TLS-004",
+      "title": "(EC)DHE cipher suite (classical key exchange)",
+      "category": "key-exchange",
+      "algorithm": "ECDHE",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "tls-groups",
+      "file": "nginx.conf",
+      "line": 12,
+      "snippet": "ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:AES256-SHA:DES-CBC3-SHA;"
+    },
+    {
+      "rule_id": "QR-ECC-060",
+      "title": "Named elliptic curve",
+      "category": "public-key",
+      "algorithm": "ECC",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "medium",
+      "remediation": "ecc",
+      "file": "nginx.conf",
+      "line": 13,
+      "snippet": "ssl_ecdh_curve prime256v1;"
+    },
+    {
+      "rule_id": "QR-TLS-005",
+      "title": "TLS key-exchange groups without a post-quantum hybrid",
+      "category": "key-exchange",
+      "algorithm": "TLS groups",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "tls-groups",
+      "file": "nginx.conf",
+      "line": 13,
+      "snippet": "ssl_ecdh_curve prime256v1;"
+    },
+    {
+      "rule_id": "QR-DH-005",
+      "title": "Diffie-Hellman parameters",
+      "category": "key-exchange",
+      "algorithm": "DH",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "dh",
+      "file": "nginx.conf",
+      "line": 14,
+      "snippet": "ssl_dhparam /etc/nginx/tls/dhparam.pem;"
+    },
+    {
+      "rule_id": "QR-TLS-001",
+      "title": "Legacy SSL/TLS version enabled",
+      "category": "protocol",
+      "algorithm": "TLS",
+      "quantum_status": "classically-broken",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "tls-legacy",
+      "file": "openssl.cnf",
+      "line": 10,
+      "snippet": "MinProtocol = TLSv1"
+    },
+    {
+      "rule_id": "QR-ECC-060",
+      "title": "Named elliptic curve",
+      "category": "public-key",
+      "algorithm": "ECC",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "medium",
+      "remediation": "ecc",
+      "file": "openssl.cnf",
+      "line": 12,
+      "snippet": "Groups = X25519:P-256:P-384"
+    },
+    {
+      "rule_id": "QR-ECC-061",
+      "title": "X25519 / X448 key exchange",
+      "category": "key-exchange",
+      "algorithm": "X25519",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "medium",
+      "remediation": "ecc-kex",
+      "file": "openssl.cnf",
+      "line": 12,
+      "snippet": "Groups = X25519:P-256:P-384"
+    },
+    {
+      "rule_id": "QR-TLS-005",
+      "title": "TLS key-exchange groups without a post-quantum hybrid",
+      "category": "key-exchange",
+      "algorithm": "TLS groups",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "tls-groups",
+      "file": "openssl.cnf",
+      "line": 12,
+      "snippet": "Groups = X25519:P-256:P-384"
+    },
+    {
+      "rule_id": "QR-RSA-010",
+      "title": "RSA key generation or encryption (crypto/rsa)",
+      "category": "public-key",
+      "algorithm": "RSA",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "rsa",
+      "file": "server.go",
+      "line": 17,
+      "snippet": "if _, err := rsa.GenerateKey(rand.Reader, 2048); err != nil {"
+    },
+    {
+      "rule_id": "QR-ECC-012",
+      "title": "NIST curve (crypto/elliptic)",
+      "category": "public-key",
+      "algorithm": "ECC",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "ecc",
+      "file": "server.go",
+      "line": 22,
+      "snippet": "signer, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)"
+    },
+    {
+      "rule_id": "QR-ECC-014",
+      "title": "Classical TLS curve preference",
+      "category": "key-exchange",
+      "algorithm": "ECDH",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "tls-groups",
+      "file": "server.go",
+      "line": 33,
+      "snippet": "CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},"
+    },
+    {
+      "rule_id": "QR-ECC-061",
+      "title": "X25519 / X448 key exchange",
+      "category": "key-exchange",
+      "algorithm": "X25519",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "medium",
+      "remediation": "ecc-kex",
+      "file": "server.go",
+      "line": 33,
+      "snippet": "CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},"
+    },
+    {
+      "rule_id": "QR-TLS-005",
+      "title": "TLS key-exchange groups without a post-quantum hybrid",
+      "category": "key-exchange",
+      "algorithm": "TLS groups",
+      "quantum_status": "vulnerable",
+      "risk": "high",
+      "confidence": "high",
+      "remediation": "tls-groups",
+      "file": "server.go",
+      "line": 33,
+      "snippet": "CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},"
+    },
+    {
+      "rule_id": "QR-HASH-001",
+      "title": "MD5",
+      "category": "hash",
+      "algorithm": "MD5",
+      "quantum_status": "classically-broken",
+      "risk": "medium",
+      "confidence": "medium",
+      "remediation": "weak-hash",
+      "file": "crypto_demo.py",
+      "line": 26,
+      "snippet": "return hashlib.md5(blob).hexdigest()"
+    },
+    {
+      "rule_id": "QR-ECC-010",
+      "title": "ECDSA (crypto/ecdsa)",
+      "category": "signature",
+      "algorithm": "ECDSA",
+      "quantum_status": "vulnerable",
+      "risk": "medium",
+      "confidence": "high",
+      "remediation": "ecc-sig",
+      "file": "server.go",
+      "line": 22,
+      "snippet": "signer, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)"
+    },
+    {
+      "rule_id": "QR-ECC-010",
+      "title": "ECDSA (crypto/ecdsa)",
+      "category": "signature",
+      "algorithm": "ECDSA",
+      "quantum_status": "vulnerable",
+      "risk": "medium",
+      "confidence": "high",
+      "remediation": "ecc-sig",
+      "file": "server.go",
+      "line": 27,
+      "snippet": "if _, err := ecdsa.SignASN1(rand.Reader, signer, digest[:]); err != nil {"
+    },
+    {
+      "rule_id": "QR-TLS-002",
+      "title": "TLS 1.2 allowed (no post-quantum key exchange)",
+      "category": "protocol",
+      "algorithm": "TLS",
+      "quantum_status": "vulnerable",
+      "risk": "medium",
+      "confidence": "high",
+      "remediation": "tls12",
+      "file": "server.go",
+      "line": 32,
+      "snippet": "MinVersion:       tls.VersionTLS12,"
+    },
+    {
+      "rule_id": "QR-SYM-003",
+      "title": "AES-128 (reduced margin against Grover)",
+      "category": "symmetric",
+      "algorithm": "AES-128",
+      "quantum_status": "weakened",
+      "risk": "low",
+      "confidence": "medium",
+      "remediation": "aes128",
+      "file": "nginx.conf",
+      "line": 12,
+      "snippet": "ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:AES256-SHA:DES-CBC3-SHA;"
+    },
+    {
+      "rule_id": "QR-LIB-PYPI-CRYPTOGRAPHY",
+      "title": "Cryptographic dependency: cryptography",
+      "category": "library",
+      "algorithm": "pyca/cryptography (RSA, ECC, DH; PQC via OpenSSL 3.5+ roadmap)",
+      "quantum_status": "unknown",
+      "risk": "low",
+      "confidence": "medium",
+      "remediation": "library-review",
+      "file": "requirements.txt",
+      "line": 1,
+      "snippet": "cryptography==44.0.0"
+    },
+    {
+      "rule_id": "QR-LIB-PYPI-PYJWT",
+      "title": "Cryptographic dependency: pyjwt",
+      "category": "library",
+      "algorithm": "PyJWT (RS*/ES* signatures)",
+      "quantum_status": "unknown",
+      "risk": "low",
+      "confidence": "medium",
+      "remediation": "library-review",
+      "file": "requirements.txt",
+      "line": 2,
+      "snippet": "pyjwt==2.10.1"
+    }
+  ],
+  "errors": []
+}
