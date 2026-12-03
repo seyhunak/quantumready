@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-03)
+
+- "Certificate verification disabled" is lowered to `low` when it sits in a block whose condition checks a
+  verification option (`if verify is False:`, `else` of `if ... and verify:`, `if opts.Insecure {`). This is code
+  implementing an opt-out, such as an HTTP client honouring `verify=False`. Unconditional disabling stays `high`.
+
 ## 0.1.1 (2026-12-03)
 
 - Findings in test code and fixtures are capped at `low` risk and marked `"in_test": true`, so test certificates and

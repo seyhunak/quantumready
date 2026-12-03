@@ -57,6 +57,64 @@ TEST_FILE_RE = re.compile(
 TEST_NOTE = "Found in test code or fixtures, so the risk is lowered; confirm it never ships to production."
 NON_SECURITY_HASH_RE = re.compile(r"usedforsecurity\s*=\s*False")
 
+# Recognising code that *implements* a "verify" opt-out (e.g. an HTTP client mapping
+# verify=False to CERT_NONE) rather than switching verification off unconditionally.
+OPTION_GUARDED_RULES = {"QR-TLS-010"}
+OPTION_GUARD_NOTE = ("Only applied when a verification option is turned off (the enclosing condition checks it); "
+                     "this implements an opt-out rather than disabling verification. Make sure the default "
+                     "keeps verification on.")
+GUARD_LOOKBACK = 60
+_IF_RE = re.compile(r"^\s*(?:if|unless|when)\b|^\s*(?:if)\s*\(")
+_ELSE_RE = re.compile(r"^\s*\}?\s*(?:elif|elsif|else\s+if|else)\b")
+_BLOCK_START_RE = re.compile(r"^\s*(?:async\s+)?(?:def|class|func|function|fn|public|private|protected|static)\b")
+_VERIFY_OPTION_RE = re.compile(
+    r"verif|insecure|validate_?cert|check_?cert|cert_?check|ssl_?check|tls_?check|strict_?ssl", re.IGNORECASE
+)
+
+
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip(" \t"))
+
+
+def _condition_chain_mentions_option(lines: Sequence[str], index: int) -> bool:
+    """For an if/elif/else header at ``index``, check every condition of its chain up to the ``if``."""
+    indent = _indent(lines[index])
+    for j in range(index, max(-1, index - GUARD_LOOKBACK), -1):
+        line = lines[j]
+        if not line.strip() or _indent(line) > indent:
+            continue
+        if _indent(line) < indent:
+            return False
+        if _IF_RE.match(line) and not _ELSE_RE.match(line):
+            return bool(_VERIFY_OPTION_RE.search(line))
+        if _ELSE_RE.match(line):
+            if _VERIFY_OPTION_RE.search(line):
+                return True
+            continue
+        return False
+    return False
+
+
+def guarded_by_verify_option(lines: Sequence[str], index: int) -> bool:
+    """True if line ``index`` sits in a block whose condition tests a verification option."""
+    current = _indent(lines[index])
+    for j in range(index - 1, max(-1, index - GUARD_LOOKBACK), -1):
+        line = lines[j]
+        if not line.strip():
+            continue
+        indent = _indent(line)
+        if indent >= current:
+            continue
+        if _IF_RE.match(line) or _ELSE_RE.match(line):
+            if _condition_chain_mentions_option(lines, j):
+                return True
+        elif _BLOCK_START_RE.match(line):
+            return False
+        if indent == 0:
+            return False
+        current = indent
+    return False
+
 IGNORE_FILE = ".quantumreadyignore"
 BINARY_SNIFF = 8192
 MAX_LINE = 4000
@@ -254,7 +312,8 @@ class Scanner:
             return []
         file_has_pqc_kem = bool(PQC_KEM_RE.search(text))
         best: Dict[Tuple[int, str, str], Finding] = {}
-        for lineno, line in enumerate(text.splitlines(), 1):
+        lines = text.splitlines()
+        for lineno, line in enumerate(lines, 1):
             if len(line) > MAX_LINE:
                 line = line[:MAX_LINE]
             line_has_pqc: Optional[bool] = None
@@ -279,6 +338,8 @@ class Scanner:
                     quantum_status=status, risk=risk, confidence=rule.confidence,
                     remediation=rule.remediation, file=rel, line=lineno, snippet=_snippet(line), note=note,
                 )
+                if rule.id in OPTION_GUARDED_RULES and guarded_by_verify_option(lines, lineno - 1):
+                    finding.risk, finding.note = "low", OPTION_GUARD_NOTE
                 key = (lineno, rule.algorithm, rule.category)
                 previous = best.get(key)
                 if previous is None or RISK_ORDER[finding.risk] > RISK_ORDER[previous.risk]:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantumready"
-version = "0.1.1"
+version = "0.1.2"
 description = "The open-source toolkit for discovering, assessing, and migrating cryptographic infrastructure to the post-quantum era."
 readme = "README.md"
 license = { text = "Apache-2.0" }

@@ -1,5 +1,6 @@
 import json
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -201,6 +202,68 @@ class NonSecurityHashTests(unittest.TestCase):
         self.assertNotIn("QR-HASH-001", rule_ids(found))
         found = scan_snippet("h = hashlib.sha1(data).hexdigest()", "python")
         self.assertIn("QR-HASH-002", rule_ids(found))
+
+
+class VerifyOptionGuardTests(unittest.TestCase):
+    def risk_of_cert_none(self, code, language="python"):
+        found = [f for f in scan_snippet(textwrap.dedent(code), language) if f.rule_id == "QR-TLS-010"]
+        self.assertEqual(len(found), 1, found)
+        return found[0].risk
+
+    def test_python_if_branch_on_verify(self):
+        self.assertEqual(self.risk_of_cert_none("""
+            def context(verify):
+                cert_reqs = "CERT_REQUIRED"
+                if verify is False:
+                    cert_reqs = "CERT_NONE"
+        """), "low")
+
+    def test_python_else_branch_of_verify_check(self):
+        self.assertEqual(self.risk_of_cert_none("""
+            def cert_verify(self, conn, url, verify):
+                if url.lower().startswith("https") and verify:
+                    cert_loc = verify
+                    if not cert_loc:
+                        cert_loc = DEFAULT
+                    conn.cert_reqs = "CERT_REQUIRED"
+                else:
+                    conn.cert_reqs = "CERT_NONE"
+        """), "low")
+
+    def test_go_struct_inside_insecure_flag(self):
+        self.assertEqual(self.risk_of_cert_none("""
+            func client(opts Options) *tls.Config {
+            \tif opts.Insecure {
+            \t\treturn &tls.Config{
+            \t\t\tInsecureSkipVerify: true,
+            \t\t}
+            \t}
+            \treturn &tls.Config{}
+            }
+        """, "go"), "low")
+
+    def test_unconditional_disable_stays_high(self):
+        self.assertEqual(self.risk_of_cert_none("""
+            def make_context():
+                ctx = ssl.create_default_context()
+                ctx.verify_mode = ssl.CERT_NONE
+        """), "high")
+
+    def test_unrelated_condition_stays_high(self):
+        self.assertEqual(self.risk_of_cert_none("""
+            def fetch(url, debug):
+                if debug:
+                    return requests.get(url, verify=False)
+        """), "high")
+
+    def test_guard_stops_at_function_boundary(self):
+        self.assertEqual(self.risk_of_cert_none("""
+            if verify_enabled:
+                setup()
+
+            def fetch(url):
+                return requests.get(url, verify=False)
+        """), "high")
 
 
 class ScoreTests(unittest.TestCase):

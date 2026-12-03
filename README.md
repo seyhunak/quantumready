@@ -123,6 +123,11 @@ test files (`test_*.py`, `*_test.go`, `*.spec.ts`, `*Test.java`, …) are still 
 `low` and they are marked `"in_test": true`. Test certificates and `verify=False` in tests should not fail your build;
 use `--full-risk-tests` if they should. Hashes explicitly marked `usedforsecurity=False` are not reported.
 
+**Verification opt-outs.** Disabling certificate verification inside a branch that checks a verification
+option (for example an HTTP client mapping `verify=False` to `CERT_NONE`, or `InsecureSkipVerify: true` under
+`if opts.Insecure`) is `low`: the code implements an opt-out rather than turning verification off. Unconditional
+disabling stays `high`.
+
 **Hybrid awareness.** A classical key-exchange finding on the same line as ML-KEM (e.g. `X25519MLKEM768:X25519`)
 becomes `info`/`hybrid`. In a file that also uses an ML-KEM KEM it becomes `low`, with a note to verify that both secrets are combined.
 
@@ -132,7 +137,7 @@ As a GitHub Action:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: seyhunak/quantumready@v0.1.1
+- uses: seyhunak/quantumready@v0.1.2
   with:
     fail-on: high        # none | low | medium | high | critical
 ```

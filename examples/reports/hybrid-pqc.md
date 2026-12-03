@@ -1,6 +1,6 @@
 # Quantum Readiness Report: `examples/hybrid-pqc`
 
-Generated 2026-12-03T17:02:07+00:00 by [QuantumReady](https://github.com/seyhunak/quantumready) v0.1.1.
+Generated 2026-12-03T17:28:54+00:00 by [QuantumReady](https://github.com/seyhunak/quantumready) v0.1.2.
 
 ## Score: **94/100** (grade A) — Quantum-ready
 
